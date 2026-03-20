@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GarmentOS — Uniform Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#f1f3f7;
+  --surface:#ffffff;
+  --surface2:#f7f8fc;
+  --surface3:#eef0f6;
+  --border:#e3e7f0;
+  --border2:#cdd3e0;
+  --accent:#2563eb;
+  --accent-lt:#eff6ff;
+  --accent-dk:#1d4ed8;
+  --green:#059669;
+  --green-lt:#ecfdf5;
+  --yellow:#d97706;
+  --yellow-lt:#fffbeb;
+  --red:#dc2626;
+  --red-lt:#fef2f2;
+  --orange:#ea580c;
+  --orange-lt:#fff7ed;
+  --purple:#7c3aed;
+  --purple-lt:#f5f3ff;
+  --teal:#0891b2;
+  --teal-lt:#ecfeff;
+  --text:#0f172a;
+  --text2:#475569;
+  --text3:#94a3b8;
+  --text4:#cbd5e1;
+  --sans:'Sora',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(15,23,42,.07),0 1px 2px rgba(15,23,42,.04);
+  --shadow-lg:0 8px 24px rgba(15,23,42,.1);
+  --sw:240px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex;font-size:13.5px;}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sw);min-width:var(--sw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.sb-logo{padding:16px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-icon{width:38px;height:38px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-icon svg{width:22px;height:22px;fill:#fff;}
+.sb-brand{font-size:16px;font-weight:700;letter-spacing:-.4px;}
+.sb-ver{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.sb-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:10px 8px 4px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .12s;position:relative;}
+.sb-item:hover{background:var(--surface2);color:var(--text);}
+.sb-item.on{background:var(--accent-lt);color:var(--accent);}
+.sb-item .ico{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;padding:1px 7px;border-radius:20px;font-size:10px;font-weight:600;font-family:var(--mono);}
+.sb-badge.r{background:var(--red-lt);color:var(--red);}
+.sb-badge.b{background:var(--accent-lt);color:var(--accent);}
+.sb-foot{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.sb-av{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:13px;font-weight:600;}
+.sb-urole{font-size:11px;color:var(--text3);}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:700;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.content{flex:1;overflow-y:auto;padding:20px;}
+.page{display:none;}
+.page.on{display:block;animation:fadeUp .15s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:500;transition:all .12s;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed!important;}
+.bp{background:var(--accent);color:#fff;}.bp:not(:disabled):hover{background:var(--accent-dk);}
+.bg{background:var(--surface);border:1px solid var(--border);color:var(--text2);}.bg:not(:disabled):hover{background:var(--surface2);color:var(--text);}
+.bd{background:var(--red);color:#fff;}.bd:not(:disabled):hover{background:#b91c1c;}
+.bsm{padding:4px 10px;font-size:12px;}
+.bxs{padding:3px 8px;font-size:11px;}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.ch{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ct{font-size:14px;font-weight:600;}
+.cs{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* ── STATS ── */
+.stats{display:grid;gap:14px;margin-bottom:18px;}
+.stats-4{grid-template-columns:repeat(4,1fr);}
+.stats-3{grid-template-columns:repeat(3,1fr);}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.stat-val{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1;}
+.stat-note{font-size:11px;color:var(--text3);margin-top:5px;}
+.stat-ico{position:absolute;right:14px;top:14px;font-size:24px;opacity:.15;}
+.stat-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;}
+
+/* ── TABLE ── */
+.twrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface2);}
+th{padding:9px 14px;text-align:left;font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border);white-space:nowrap;}
+td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#fafbfd;}
+.tdc{color:var(--text);font-weight:500;}
+.mono{font-family:var(--mono);font-size:12px;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.b-blue{background:var(--accent-lt);color:var(--accent)}.b-blue::before{background:var(--accent)}
+.b-green{background:var(--green-lt);color:var(--green)}.b-green::before{background:var(--green)}
+.b-yellow{background:var(--yellow-lt);color:var(--yellow)}.b-yellow::before{background:var(--yellow)}
+.b-red{background:var(--red-lt);color:var(--red)}.b-red::before{background:var(--red)}
+.b-orange{background:var(--orange-lt);color:var(--orange)}.b-orange::before{background:var(--orange)}
+.b-purple{background:var(--purple-lt);color:var(--purple)}.b-purple::before{background:var(--purple)}
+.b-teal{background:var(--teal-lt);color:var(--teal)}.b-teal::before{background:var(--teal)}
+.b-gray{background:var(--surface3);color:var(--text3)}.b-gray::before{background:var(--text3)}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;}
+.fc{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:7px;padding:8px 11px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:border-color .15s;}
+.fc:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .18s;}
+.overlay.on{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:14px;width:100%;max-width:540px;box-shadow:var(--shadow-lg);transform:translateY(14px);transition:transform .18s;max-height:90vh;overflow-y:auto;}
+.overlay.on .modal{transform:none;}
+.modal-lg{max-width:680px;}
+.mh{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.mt{font-size:16px;font-weight:700;}
+.ms{font-size:12px;color:var(--text3);margin-top:3px;}
+.mb{padding:20px 22px;}
+.mf{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.btn-x{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text3);line-height:1;padding:2px;}.btn-x:hover{color:var(--text);}
+
+/* ── TOAST ── */
+.toasts{position:fixed;top:62px;right:16px;z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 15px;min-width:290px;max-width:340px;box-shadow:var(--shadow-lg);display:flex;align-items:flex-start;gap:10px;transform:translateX(115%);transition:transform .22s;pointer-events:all;position:relative;overflow:hidden;}
+.toast.in{transform:none;}
+.t-ico{font-size:18px;line-height:1;flex-shrink:0;margin-top:1px;}
+.t-title{font-size:13px;font-weight:600;margin-bottom:1px;}
+.t-msg{font-size:12px;color:var(--text3);}
+.t-prog{position:absolute;bottom:0;left:0;height:3px;animation:tprog 3.3s linear forwards;}
+@keyframes tprog{from{width:100%}to{width:0}}
+.toast.tg .t-prog{background:var(--green);}
+.toast.tr .t-prog{background:var(--red);}
+.toast.tb .t-prog{background:var(--accent);}
+.toast.ty .t-prog{background:var(--yellow);}
+
+/* ── SCAN INPUT ── */
+.scan-wrap{background:var(--surface2);border:2px dashed var(--border2);border-radius:9px;padding:13px 16px;display:flex;align-items:center;gap:10px;transition:all .15s;margin-bottom:14px;}
+.scan-wrap:focus-within{border-color:var(--accent);background:var(--accent-lt);}
+.scan-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.scan-inp{flex:1;background:none;border:none;outline:none;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text);}
+.scan-inp::placeholder{color:var(--text4);font-weight:400;}
+.scan-hint{font-size:11px;color:var(--text3);font-family:var(--mono);}
+
+/* ── WASH BAR ── */
+.wb{display:inline-flex;align-items:center;gap:6px;}
+.wb-track{width:52px;height:5px;background:var(--surface3);border-radius:4px;overflow:hidden;}
+.wb-fill{height:100%;border-radius:4px;}
+.wb-lbl{font-size:11px;font-family:var(--mono);}
+
+/* ────────────────────────────────
+   ISSUE COUNTER PAGE
+──────────────────────────────── */
+.counter-grid{display:grid;grid-template-columns:330px 1fr;gap:16px;height:calc(100vh - 130px);}
+.cleft{display:flex;flex-direction:column;gap:12px;}
+.cright{display:flex;flex-direction:column;gap:12px;min-height:0;}
+
+/* ID search box */
+.id-search{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);}
+.id-search-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.id-search-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.id-row{display:flex;gap:8px;}
+.id-inp{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:7px;padding:10px 12px;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);outline:none;letter-spacing:1px;transition:border-color .15s;text-transform:uppercase;}
+.id-inp:focus{border-color:var(--accent);background:#fff;}
+.id-inp::placeholder{font-weight:400;letter-spacing:0;text-transform:none;font-size:13px;color:var(--text4);}
+
+/* Employee profile */
+.emp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:0;box-shadow:var(--shadow);flex:1;display:flex;flex-direction:column;min-height:0;}
+.emp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:8px;padding:30px;text-align:center;}
+.emp-empty-ico{font-size:40px;opacity:.2;}
+.emp-empty-txt{font-size:13px;color:var(--text3);}
+.emp-loaded{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;}
+.emp-top{display:flex;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.emp-av{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;}
+.emp-name{font-size:15px;font-weight:700;margin-bottom:2px;}
+.emp-sub{font-size:12px;color:var(--text3);margin-bottom:7px;}
+.emp-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.emp-tag{font-size:11px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:var(--text2);}
+.emp-tag.slot{background:var(--accent-lt);color:var(--accent);border-color:var(--accent-lt);}
+
+/* Uniform count box */
+.uni-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.uc-box{background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;}
+.uc-num{font-size:22px;font-weight:700;line-height:1;}
+.uc-lbl{font-size:10.5px;color:var(--text3);margin-top:3px;font-weight:500;}
+.uc-box.active .uc-num{color:var(--green);}
+.uc-box.other .uc-num{color:var(--yellow);}
+
+/* Cycle pipeline */
+.pipeline{background:var(--surface2);border-radius:8px;padding:10px 8px;display:flex;align-items:center;justify-content:space-between;overflow-x:auto;gap:0;}
+.pip-step{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:42px;cursor:default;}
+.pip-ico{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--surface3);}
+.pip-count{font-size:13px;font-weight:700;font-family:var(--mono);color:var(--text3);}
+.pip-lbl{font-size:9px;color:var(--text3);text-align:center;line-height:1.2;font-weight:500;}
+.pip-step.has .pip-ico{background:var(--accent-lt);}
+.pip-step.has .pip-count{color:var(--accent);}
+.pip-arrow{color:var(--border2);font-size:14px;flex-shrink:0;padding:0 1px;}
+
+/* Action buttons */
+.actions-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);}
+.act-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.act-btn{padding:10px 8px;border-radius:8px;background:var(--surface2);border:1.5px solid var(--border);cursor:pointer;text-align:center;transition:all .14s;font-family:var(--sans);}
+.act-btn:not(:disabled):hover{border-color:var(--accent);background:var(--accent-lt);}
+.act-btn:disabled{opacity:.35;cursor:not-allowed;}
+.act-btn-ico{font-size:20px;margin-bottom:4px;}
+.act-btn-lbl{font-size:12px;font-weight:600;color:var(--text);display:block;}
+.act-btn-sub{font-size:10px;color:var(--text3);}
+
+/* Uniform table card */
+.uni-tbl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+.uni-tbl-body{flex:1;overflow-y:auto;}
+
+/* ────────────────────────────────
+   LAUNDRY COUNTER PAGE
+──────────────────────────────── */
+.laundry-counter-grid{display:grid;grid-template-columns:320px 1fr;gap:16px;height:calc(100vh - 130px);}
+.lc-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:18px;gap:14px;}
+.lc-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.lc-scan-result{background:var(--surface2);border-radius:8px;padding:12px 14px;display:none;}
+.lc-scan-result.show{display:block;}
+.lc-field{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);}
+.lc-field:last-child{border:none;}
+.lc-field .k{color:var(--text3);}
+.lc-field .v{font-weight:600;font-family:var(--mono);font-size:12px;}
+.lc-queue{flex:1;min-height:0;}
+.lc-queue-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-top:8px;}
+.lc-q-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface2);border-radius:7px;font-size:12px;}
+.lc-q-bc{font-family:var(--mono);font-weight:600;color:var(--text);}
+.lc-q-type{color:var(--text2);flex:1;}
+.lc-q-emp{font-size:11px;color:var(--text3);}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.mb16{margin-bottom:16px;}
+.mb20{margin-bottom:20px;}
+
+/* ── SECTION HEADER ── */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sh-title{font-size:15px;font-weight:700;}
+
+/* ── SEARCH ── */
+.sw{display:flex;align-items:center;gap:7px;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;}
+.sw input{background:none;border:none;outline:none;font-family:var(--sans);font-size:13px;color:var(--text);width:190px;}
+.sw input::placeholder{color:var(--text3);}
+
+/* ── DANGER ── */
+.danger-box{background:var(--red-lt);border:1px solid #fca5a5;border-radius:8px;padding:13px;margin-top:12px;}
+.danger-box p{font-size:13px;color:var(--red);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ── EMPTY ── */
+.empty{padding:36px;text-align:center;color:var(--text3);}
+.empty-ico{font-size:34px;opacity:.25;margin-bottom:8px;}
+.empty-txt{font-size:13px;}
+
+/* STATUS TIMELINE on uniform row */
+.status-timeline{display:flex;align-items:center;gap:3px;}
+.st-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);}
+.st-line{width:12px;height:2px;background:var(--border2);}
+.st-dot.done{background:var(--green);}
+.st-line.done{background:var(--green);}
+.st-dot.cur{background:var(--accent);box-shadow:0 0 0 2px var(--accent-lt);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 6.5C21 8.43 16.97 10 12 10S3 8.43 3 6.5 7.03 3 12 3s9 1.57 9 3.5zM12 11c2.78 0 5.31-.5 7-1.32V13c0 1.93-3.13 3.5-7 3.5S5 14.93 5 13V9.68C6.69 10.5 9.22 11 12 11zm0 5c2.78 0 5.31-.5 7-1.32V18.5c0 1.93-3.13 3.5-7 3.5S5 20.43 5 18.5v-3.82C6.69 15.5 9.22 16 12 16z"/></svg>
+    </div>
+    <div>
+      <div class="sb-brand">GarmentOS</div>
+      <div class="sb-ver">v3.1 · Enterprise</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Counter Operations</div>
+    <div class="sb-item on" onclick="go('issue',this)"><span class="ico">🎛️</span>Issue Counter</div>
+    <div class="sb-item" onclick="go('laundry-counter',this)"><span class="ico">🧺</span>Laundry Counter <span class="sb-badge b" id="lc-badge">12</span></div>
+    <div class="sb-section">Management</div>
+    <div class="sb-item" onclick="go('dashboard',this)"><span class="ico">📊</span>Dashboard</div>
+    <div class="sb-item" onclick="go('employees',this)"><span class="ico">👥</span>Employees</div>
+    <div class="sb-item" onclick="go('inventory',this)"><span class="ico">📦</span>Inventory</div>
+    <div class="sb-item" onclick="go('laundry-mgmt',this)"><span class="ico">🔄</span>Laundry Batches</div>
+    <div class="sb-section">Reports</div>
+    <div class="sb-item" onclick="go('reports',this)"><span class="ico">📋</span>Reports & Log</div>
+    <div class="sb-item" onclick="go('settings',this)"><span class="ico">⚙️</span>Settings</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-av" id="sbAv">OP</div>
+    <div>
+      <div class="sb-uname" id="sbName">Counter Staff</div>
+      <div class="sb-urole">Operator · Shift A</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topTitle">🎛️ Issue Counter</div>
+    <div class="topbar-right" id="topRight">
+      <button class="btn bg" onclick="openAssign()" id="topAssignBtn">🔗 Assign Uniform</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ══════════════ ISSUE COUNTER ══════════════ -->
+    <div class="page on" id="page-issue">
+      <div class="counter-grid">
+
+        <!-- LEFT -->
+        <div class="cleft">
+
+          <!-- Employee ID Search -->
+          <div class="id-search">
+            <div class="id-search-lbl">Employee ID Lookup</div>
+            <div class="id-row">
+              <input class="id-inp" id="idInp" placeholder="Type Employee ID…" maxlength="20"
+                onkeydown="if(event.key==='Enter')loadEmp()"
+                oninput="this.value=this.value.toUpperCase()"/>
+              <button class="btn bp" onclick="loadEmp()">Load</button>
+            </div>
+          </div>
+
+          <!-- Profile -->
+          <div class="emp-card" id="empCard">
+            <div class="emp-empty" id="empEmpty">
+              <div class="emp-empty-ico">🪪</div>
+              <div class="emp-empty-txt">Enter an Employee ID above<br>and press <b>Load</b></div>
+            </div>
+            <div class="emp-loaded" id="empLoaded" style="display:none">
+              <div class="emp-top">
+                <div class="emp-av" id="eAv"></div>
+                <div style="flex:1">
+                  <div class="emp-name" id="eName"></div>
+                  <div class="emp-sub" id="eSub"></div>
+                  <div class="emp-tags">
+                    <span class="emp-tag slot" id="eSlot"></span>
+                    <span class="emp-tag" id="ePos"></span>
+                    <span class="emp-tag" id="eDept"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Uniform counts -->
+              <div class="uni-counts">
+                <div class="uc-box active"><div class="uc-num" id="ucActive">0</div><div class="uc-lbl">Active (Slot / Picked Up)</div></div>
+                <div class="uc-box other"><div class="uc-num" id="ucOther">0</div><div class="uc-lbl">In Laundry / Transit</div></div>
+              </div>
+
+              <!-- Cycle pipeline -->
+              <div>
+                <div style="font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;">Uniform Cycle</div>
+                <div class="pipeline" id="pipeline">
+                  <div class="pip-step" id="ps-slot"><div class="pip-ico">🗄️</div><div class="pip-count" id="pc-slot">0</div><div class="pip-lbl">In Slot</div></div>
+                  <div class="pip-arrow">›</div>
+                  <div class="pip-step" id="ps-pickup"><div class="pip-ico">👕</div><div class="pip-count" id="pc-pickup">0</div><div class="pip-lbl">Picked Up</div></div>
+                  <div class="pip-arrow">›</div>
+                  <div class="pip-step" id="ps-drop"><div class="pip-ico">🧺</div><div class="pip-count" id="pc-drop">0</div><div class="pip-lbl">Dropped</div></div>
+                  <div class="pip-arrow">›</div>
+                  <div class="pip-step" id="ps-laundry"><div class="pip-ico">🫧</div><div class="pip-count" id="pc-laundry">0</div><div class="pip-lbl">Laundry</div></div>
+                  <div class="pip-arrow">›</div>
+                  <div class="pip-step" id="ps-recv"><div class="pip-ico">📥</div><div class="pip-count" id="pc-recv">0</div><div class="pip-lbl">Received</div></div>
+                  <div class="pip-arrow">›</div>
+                  <div class="pip-step" id="ps-back"><div class="pip-ico">✅</div><div class="pip-count" id="pc-back">0</div><div class="pip-lbl">Back to Slot</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions-card">
+            <div class="act-lbl">Uniform Actions</div>
+            <div class="act-grid">
+              <button class="act-btn" id="ab-pickup" disabled onclick="openAct('pickup')">
+                <div class="act-btn-ico">👕</div>
+                <span class="act-btn-lbl">Pickup</span>
+                <span class="act-btn-sub">Issue uniform to employee</span>
+              </button>
+              <button class="act-btn" id="ab-return" disabled onclick="openAct('return')">
+                <div class="act-btn-ico">↩️</div>
+                <span class="act-btn-lbl">Return</span>
+                <span class="act-btn-sub">Employee returns to slot</span>
+              </button>
+              <button class="act-btn" id="ab-drop" disabled onclick="openAct('drop')">
+                <div class="act-btn-ico">🧺</div>
+                <span class="act-btn-lbl">Drop to Laundry</span>
+                <span class="act-btn-sub">Employee drops for wash</span>
+              </button>
+              <button class="act-btn" id="ab-assign" disabled onclick="openAssign()">
+                <div class="act-btn-ico">➕</div>
+                <span class="act-btn-lbl">Assign Uniform</span>
+                <span class="act-btn-sub">Link new uniform to employee</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT — Uniform Table -->
+        <div class="cright">
+          <div class="uni-tbl-card">
+            <div class="ch">
+              <div>
+                <div class="ct">Assigned Uniforms</div>
+                <div class="cs" id="uniSub">Load an employee to view uniforms</div>
+              </div>
+            </div>
+            <div class="uni-tbl-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Barcode ID</th>
+                    <th>Type</th>
+                    <th>Style</th>
+                    <th>Size</th>
+                    <th>Status / Location</th>
+                    <th>Last Pickup</th>
+                    <th>Last Return</th>
+                    <th>Laundry Check-in</th>
+                    <th>Laundry Received</th>
+                    <th>Cleanings</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="uniTbody">
+                  <tr><td colspan="11"><div class="empty"><div class="empty-ico">👕</div><div class="empty-txt">No employee loaded</div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ LAUNDRY COUNTER ══════════════ -->
+    <div class="page" id="page-laundry-counter">
+      <div class="laundry-counter-grid">
+
+        <!-- LEFT: Scan panel -->
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Check-IN -->
+          <div class="lc-panel">
+            <div class="lc-title">📥 Receive from Laundry</div>
+            <div style="font-size:12px;color:var(--text3);">Laundry staff scans uniforms arriving back from wash. Status → <b>Received from Laundry</b></div>
+            <div>
+              <div class="scan-wrap">
+                <div class="scan-dot"></div>
+                <input class="scan-inp" id="lcRecvInp" placeholder="Scan barcode — auto detects…"
+                  oninput="this.value=this.value.toUpperCase()"/>
+                <span class="scan-hint">auto ↵</span>
+              </div>
+              <div class="lc-scan-result" id="lcRecvResult">
+                <div class="lc-field"><span class="k">Barcode</span><span class="v" id="lcrBc">—</span></div>
+                <div class="lc-field"><span class="k">Type</span><span class="v" id="lcrType">—</span></div>
+                <div class="lc-field"><span class="k">Employee</span><span class="v" id="lcrEmp">—</span></div>
+                <div class="lc-field"><span class="k">Prev Status</span><span class="v" id="lcrPrev">—</span></div>
+                <div class="lc-field"><span class="k">New Status</span><span class="v" style="color:var(--teal)">Received from Laundry</span></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;">Scanned This Session <span id="lcRecvCount" class="sb-badge b">0</span></div>
+              <div class="lc-queue-list" id="lcRecvList">
+                <div style="font-size:12px;color:var(--text3);padding:8px 0">No items scanned yet</div>
+              </div>
+            </div>
+            <button class="btn bp" onclick="lcConfirm('recv')">✅ Confirm Receipt (Return to Slots)</button>
+          </div>
+
+          <!-- Check-OUT (laundry collected) -->
+          <div class="lc-panel">
+            <div class="lc-title">📤 Send to Laundry</div>
+            <div style="font-size:12px;color:var(--text3);">Scan uniforms collected for washing. Status → <b>In Laundry / Cleaning</b></div>
+            <div class="scan-wrap">
+              <div class="scan-dot"></div>
+              <input class="scan-inp" id="lcSendInp" placeholder="Scan barcode — auto detects…"
+                oninput="this.value=this.value.toUpperCase()"/>
+              <span class="scan-hint">auto ↵</span>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;">Queue <span id="lcSendCount" class="sb-badge r">0</span></div>
+              <div class="lc-queue-list" id="lcSendList">
+                <div style="font-size:12px;color:var(--text3);padding:8px 0">No items queued</div>
+              </div>
+            </div>
+            <button class="btn bp" onclick="lcConfirm('send')">🫧 Confirm — Start Laundry</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: In-laundry items list -->
+        <div class="card" style="display:flex;flex-direction:column;height:100%">
+          <div class="ch">
+            <div>
+              <div class="ct">Currently In Laundry / Cleaning</div>
+              <div class="cs" id="lcInCount">All uniforms currently being washed</div>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barcode</th>
+                  <th>Type</th>
+                  <th>Style</th>
+                  <th>Size</th>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Check-in Date</th>
+                  <th>Cleanings</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="lcInTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ DASHBOARD ══════════════ -->
+    <div class="page" id="page-dashboard">
+      <div class="stats stats-4 mb20">
+        <div class="stat"><div class="stat-ico">👕</div><div class="stat-lbl">Total Uniforms</div><div class="stat-val">1,248</div><div class="stat-note">↑ 34 added this month</div><div class="stat-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent-lt))"></div></div>
+        <div class="stat"><div class="stat-ico">🗄️</div><div class="stat-lbl">In Employee Slots</div><div class="stat-val" id="db-slot">—</div><div class="stat-note">Currently available in slot</div><div class="stat-bar" style="background:linear-gradient(90deg,var(--green),var(--green-lt))"></div></div>
+        <div class="stat"><div class="stat-ico">🫧</div><div class="stat-lbl">In Laundry</div><div class="stat-val" id="db-laundry">—</div><div class="stat-note">Being washed / cleaned</div><div class="stat-bar" style="background:linear-gradient(90deg,var(--yellow),var(--yellow-lt))"></div></div>
+        <div class="stat"><div class="stat-ico">⚠️</div><div class="stat-lbl">Near End-of-Life</div><div class="stat-val" id="db-eol">—</div><div class="stat-note">180+ cleaning cycles</div><div class="stat-bar" style="background:linear-gradient(90deg,var(--red),var(--red-lt))"></div></div>
+      </div>
+      <!-- Cycle flow -->
+      <div class="card mb20">
+        <div class="ch"><div class="ct">Live Uniform Cycle Distribution</div></div>
+        <div style="display:flex;align-items:stretch;padding:16px;gap:0;overflow-x:auto;" id="dbCycleFlow"></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ch"><div class="ct">Today's Transactions</div></div>
+          <div id="dbTxToday" style="padding:4px 0"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">Low Stock Alerts</div></div>
+          <div id="dbLowStock" style="padding:4px 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ EMPLOYEES ══════════════ -->
+    <div class="page" id="page-employees">
+      <div class="sh mb16">
+        <div class="sh-title">Employees</div>
+        <div style="display:flex;gap:8px">
+          <div class="sw"><span>🔍</span><input placeholder="Search…" onkeyup="filterTbl(this,'empTbody')"/></div>
+          <button class="btn bp" onclick="openM('mAddEmp')">+ Add Employee</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="twrap"><table>
+          <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Position</th><th>Slot #</th><th>Uniforms</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="empTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ INVENTORY ══════════════ -->
+    <div class="page" id="page-inventory">
+      <div class="sh mb16">
+        <div class="sh-title">Inventory</div>
+        <div style="display:flex;gap:8px">
+          <div class="sw"><span>🔍</span><input placeholder="Search…" onkeyup="filterTbl(this,'invTbody')"/></div>
+          <button class="btn bp" onclick="openAddInvModal()">+ Add Inventory</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="twrap"><table>
+          <thead><tr><th>Item ID</th><th>Type</th><th>Style</th><th>Size</th><th>Color</th><th>Total</th><th>Available</th><th>In Laundry</th><th>Assigned</th><th>Max Wash</th><th></th></tr></thead>
+          <tbody id="invTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ LAUNDRY BATCHES ══════════════ -->
+    <div class="page" id="page-laundry-mgmt">
+      <div class="stats stats-3 mb20">
+        <div class="stat"><div class="stat-ico">🔄</div><div class="stat-lbl">In Laundry Now</div><div class="stat-val" id="lm-count">—</div><div class="stat-note">Active items in wash</div></div>
+        <div class="stat"><div class="stat-ico">✅</div><div class="stat-lbl">Returned Today</div><div class="stat-val">48</div><div class="stat-note">4 batches complete</div></div>
+        <div class="stat"><div class="stat-ico">⏱️</div><div class="stat-lbl">Avg Turnaround</div><div class="stat-val">6.2h</div><div class="stat-note">Last 30 days</div></div>
+      </div>
+      <div class="sh mb16">
+        <div class="sh-title">Laundry Batches</div>
+        <button class="btn bp" onclick="openM('mAddBatch')">+ New Batch</button>
+      </div>
+      <div class="card">
+        <div class="twrap"><table>
+          <thead><tr><th>Batch ID</th><th>Dept</th><th>Items</th><th>Sent</th><th>Expected Return</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="batchTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ REPORTS ══════════════ -->
+    <div class="page" id="page-reports">
+      <div class="sh mb16"><div class="sh-title">Reports & Transaction Log</div>
+        <button class="btn bg" onclick="toast('Exported to CSV!','📊','tb')">⬇️ Export CSV</button>
+      </div>
+      <div class="g3 mb16">
+        <div class="card"><div class="ch"><div class="ct">Monthly KPIs</div></div>
+          <div style="padding:12px 16px" id="rptKpi"></div>
+        </div>
+        <div class="card"><div class="ch"><div class="ct">Dept Breakdown</div></div>
+          <div style="padding:12px 16px" id="rptDept"></div>
+        </div>
+        <div class="card"><div class="ch"><div class="ct">End-of-Life Status</div></div>
+          <div style="padding:12px 16px">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>180–190 washes</span><span class="badge b-yellow">24</span></div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>190–199 washes</span><span class="badge b-orange">11</span></div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px"><span>200+ washes</span><span class="badge b-red">3</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Full Transaction Log</div><div class="cs" id="txCount"></div></div>
+        <div class="twrap" style="max-height:400px;overflow-y:auto">
+          <table>
+            <thead><tr><th>Time</th><th>Employee ID</th><th>Employee Name</th><th>Barcode</th><th>Type</th><th>Action</th><th>New Status</th><th>Operator</th></tr></thead>
+            <tbody id="txTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ SETTINGS ══════════════ -->
+    <div class="page" id="page-settings">
+      <div class="sh mb16"><div class="sh-title">System Settings</div></div>
+      <div class="g2">
+        <div class="card"><div class="ch"><div class="ct">General</div></div>
+          <div style="padding:18px">
+            <div class="fg"><label class="fl">Property / Company Name</label><input type="text" class="fc" value="Grand Hyatt Dubai"/></div>
+            <div class="fg"><label class="fl">Default Max Wash Cycles</label><input type="number" class="fc" value="200"/></div>
+            <div class="fg"><label class="fl">Low Stock Threshold</label><input type="number" class="fc" value="10"/></div>
+            <button class="btn bp" onclick="toast('Settings saved','✅','tg')">Save Settings</button>
+          </div>
+        </div>
+        <div class="card"><div class="ch"><div class="ct">Departments</div></div>
+          <div style="padding:18px">
+            <div id="deptList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:8px"><input type="text" class="fc" id="deptInp" placeholder="New department…"/><button class="btn bp" onclick="addDept()">Add</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Add Employee -->
+<div class="overlay" id="mAddEmp">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">Add New Employee</div><div class="ms">Register an employee and assign their locker slot</div></div><button class="btn-x" onclick="closeM('mAddEmp')">✕</button></div>
+    <div class="mb">
+      <div class="fr2">
+        <div class="fg"><label class="fl">Employee ID *</label><input class="fc" id="ne-id" placeholder="e.g. EMP-1050" style="font-family:var(--mono);text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"/></div>
+        <div class="fg"><label class="fl">Full Name *</label><input class="fc" id="ne-name" placeholder="e.g. Ahmed Al Rashid"/></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Department *</label><select class="fc" id="ne-dept"><option>Kitchen</option><option>Housekeeping</option><option>Security</option><option>Front Desk</option><option>Pool</option><option>Management</option></select></div>
+        <div class="fg"><label class="fl">Position / Role</label><input class="fc" id="ne-pos" placeholder="e.g. Chef de Partie"/></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Slot Number *</label><input class="fc" id="ne-slot" placeholder="e.g. S-042" style="font-family:var(--mono)"/></div>
+        <div class="fg"><label class="fl">Phone</label><input class="fc" id="ne-phone" placeholder="+971-xx-xxx-xxxx"/></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg" onclick="closeM('mAddEmp')">Cancel</button><button class="btn bp" onclick="saveEmp()">Save Employee</button></div>
+  </div>
+</div>
+
+<!-- Add Inventory — Register barcode with garment details -->
+<div class="overlay" id="mAddInv">
+  <div class="modal modal-lg">
+    <div class="mh">
+      <div>
+        <div class="mt">➕ Register New Garment</div>
+        <div class="ms">Enter the barcode printed on the garment tag, then fill its details. One barcode = one physical garment.</div>
+      </div>
+      <button class="btn-x" onclick="closeM('mAddInv')">✕</button>
+    </div>
+    <div class="mb">
+
+      <!-- Barcode entry -->
+      <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);">
+        <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+          <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0">1</span>
+          Scan or Enter Barcode ID
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="scan-wrap" style="flex:1;margin-bottom:0;">
+            <div class="scan-dot"></div>
+            <input class="scan-inp" id="ni-bc"
+              placeholder="Scan barcode or type ID…"
+              style="font-size:15px;font-weight:600;letter-spacing:.5px;"
+              onkeydown="if(event.key==='Enter')niCheckBarcode()"
+              oninput="this.value=this.value.toUpperCase();niResetDetails()"/>
+          </div>
+          <button class="btn bp" onclick="niCheckBarcode()">Check →</button>
+        </div>
+        <div id="ni-bc-feedback" style="margin-top:8px;font-size:12px;color:var(--text3);min-height:16px;"></div>
+      </div>
+
+      <!-- Garment Details — unlocks after barcode verified -->
+      <div id="ni-form-wrap" style="transition:opacity .2s;opacity:.35;pointer-events:none;">
+        <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0">2</span>
+          Garment Details
+        </div>
+        <div class="fr2">
+          <div class="fg">
+            <label class="fl">Garment Type *</label>
+            <select class="fc" id="ni-type">
+              <option>Chef Jacket</option><option>Chef Trouser</option><option>Chef Cap</option>
+              <option>Kitchen Apron</option><option>Uniform Shirt</option><option>Uniform Trouser</option>
+              <option>Uniform Set</option><option>Blazer</option><option>Polo Shirt</option>
+              <option>HK Dress</option><option>HK Apron</option><option>Security Uniform</option>
+              <option>Safety Vest</option><option>Lab Coat</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Style / Description *</label><input class="fc" id="ni-style" placeholder="e.g. White Executive Cut"/></div>
+        </div>
+        <div class="fr3">
+          <div class="fg">
+            <label class="fl">Size *</label>
+            <select class="fc" id="ni-size"><option>XS</option><option>S</option><option>M</option><option selected>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select>
+          </div>
+          <div class="fg"><label class="fl">Color</label><input class="fc" id="ni-color" placeholder="e.g. White"/></div>
+          <div class="fg"><label class="fl">Max Wash Cycles</label><input type="number" class="fc" id="ni-maxwash" value="200"/></div>
+        </div>
+        <div class="fg">
+          <label class="fl">Department Tag <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+          <select class="fc" id="ni-dept-tag">
+            <option value="">— No department tag —</option>
+            <option>Kitchen</option><option>Housekeeping</option><option>Security</option>
+            <option>Front Desk</option><option>Pool</option><option>Management</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Session log -->
+      <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">
+          Registered This Session
+          <span id="ni-session-count" class="sb-badge b" style="margin-left:4px">0</span>
+        </div>
+        <div id="ni-session-list" style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;">
+          <div style="font-size:12px;color:var(--text3);padding:4px 0;">No garments registered yet — scan a barcode to begin.</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="mf" style="justify-content:space-between;align-items:center;">
+      <span id="ni-save-hint" style="font-size:12px;color:var(--text3);">Fill barcode + details then save</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn bg" onclick="niCloseModal()">Close</button>
+        <button class="btn bp" id="ni-save-btn" disabled onclick="niSaveGarment()">💾 Register Garment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Laundry Batch -->
+<div class="overlay" id="mAddBatch">
+  <div class="modal">
+    <div class="mh"><div><div class="mt">New Laundry Batch</div><div class="ms">Create a new batch for tracking</div></div><button class="btn-x" onclick="closeM('mAddBatch')">✕</button></div>
+    <div class="mb">
+      <div class="fr2">
+        <div class="fg"><label class="fl">Department</label><select class="fc" id="nb-dept"><option>Kitchen</option><option>Housekeeping</option><option>Security</option><option>Front Desk</option><option>Pool</option></select></div>
+        <div class="fg"><label class="fl">Item Count</label><input type="number" class="fc" id="nb-count" value="20" min="1"/></div>
+      </div>
+      <div class="fg"><label class="fl">Expected Return (hours)</label><input type="number" class="fc" id="nb-hours" value="8" min="1"/></div>
+    </div>
+    <div class="mf"><button class="btn bg" onclick="closeM('mAddBatch')">Cancel</button><button class="btn bp" onclick="saveBatch()">Create Batch</button></div>
+  </div>
+</div>
+
+<!-- Action Modal (Pickup / Return / Drop) -->
+<div class="overlay" id="mAct">
+  <div class="modal">
+    <div class="mh">
+      <div><div class="mt" id="mActTitle">Pickup Uniform</div><div class="ms" id="mActSub">Scan barcode to process</div></div>
+      <button class="btn-x" onclick="closeM('mAct')">✕</button>
+    </div>
+    <div class="mb">
+      <div style="background:var(--surface2);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;gap:20px;font-size:13px;">
+        <span><b>Employee:</b> <span id="mActEmp">—</span></span>
+        <span><b>ID:</b> <span id="mActId" style="font-family:var(--mono)">—</span></span>
+        <span><b>Slot:</b> <span id="mActSlot" style="font-family:var(--mono)">—</span></span>
+      </div>
+      <label class="fl">Scan Barcode</label>
+      <div class="scan-wrap">
+        <div class="scan-dot"></div>
+        <input class="scan-inp" id="actScanInp" placeholder="Scan barcode — auto detects…"
+          oninput="this.value=this.value.toUpperCase()"/>
+        <span class="scan-hint">↵</span>
+      </div>
+      <div id="actFeedback" style="display:none;border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:13px;"></div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;">Session Queue <span id="actQueueCount" class="sb-badge b">0</span></div>
+        <div id="actQueue" style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn bg" onclick="closeM('mAct')">Cancel</button>
+      <button class="btn bp" id="mActConfirm" onclick="actConfirm()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Uniform — Employee ID first, then scan barcode -->
+<div class="overlay" id="mAssign">
+  <div class="modal">
+    <div class="mh">
+      <div><div class="mt">🔗 Assign Uniform to Employee</div><div class="ms">Employee is loaded — scan the barcode of the garment to assign.</div></div>
+      <button class="btn-x" onclick="closeM('mAssign')">✕</button>
+    </div>
+    <div class="mb">
+
+      <!-- Employee strip -->
+      <div id="mAssignEmpStrip" style="border-radius:9px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:12px;background:var(--accent-lt);border:1.5px solid var(--accent);">
+        <div id="mAssignAv" style="width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;"></div>
+        <div>
+          <div id="mAssignEmpName" style="font-size:14px;font-weight:700;"></div>
+          <div style="display:flex;gap:10px;font-size:12px;color:var(--accent);margin-top:2px;">
+            <span id="mAssignEmpId" class="mono"></span>
+            <span>·</span>
+            <span id="mAssignEmpSlot" class="mono"></span>
+            <span>·</span>
+            <span id="mAssignEmpDept"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barcode scan -->
+      <label class="fl">Scan Uniform Barcode</label>
+      <div class="scan-wrap">
+        <div class="scan-dot"></div>
+        <input class="scan-inp" id="assignBcInp"
+          placeholder="Scan barcode — auto detects…"
+          oninput="this.value=this.value.toUpperCase()"/>
+        <button class="btn bp bsm" onclick="assignLookupBc()">Find</button>
+      </div>
+
+      <!-- Result -->
+      <div id="assignBcResult" style="display:none;border-radius:8px;padding:12px 14px;margin-top:4px;font-size:13px;"></div>
+
+    </div>
+    <div class="mf">
+      <button class="btn bg" onclick="closeM('mAssign')">Cancel</button>
+      <button class="btn bp" id="assignConfirmBtn" disabled onclick="assignConfirm()">✅ Confirm Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="overlay" id="mDel">
+  <div class="modal" style="max-width:400px">
+    <div class="mh"><div><div class="mt">Confirm Delete</div></div><button class="btn-x" onclick="closeM('mDel')">✕</button></div>
+    <div class="mb">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px" id="delMsg">Are you sure?</p>
+      <div class="danger-box"><p>⚠️ This action is permanent and cannot be undone.</p></div>
+    </div>
+    <div class="mf"><button class="btn bg" onclick="closeM('mDel')">Cancel</button><button class="btn bd" id="delBtn">Delete</button></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const COLORS = ['#2563eb','#059669','#7c3aed','#d97706','#dc2626','#0891b2','#ea580c','#0f766e'];
+const STATUS_CFG = {
+  'slot':    { label:'In Slot',              badge:'b-blue',   icon:'🗄️' },
+  'pickup':  { label:'Picked Up',            badge:'b-green',  icon:'👕' },
+  'drop':    { label:'Dropped to Laundry',   badge:'b-orange', icon:'🧺' },
+  'laundry': { label:'In Laundry / Cleaning',badge:'b-yellow', icon:'🫧' },
+  'recv':    { label:'Received from Laundry',badge:'b-teal',   icon:'📥' },
+  'back':    { label:'Returned to Slot',     badge:'b-green',  icon:'✅' },
+  'available':{ label:'Available (Unassigned)',badge:'b-gray', icon:'📦' },
+};
+
+const DB = {
+  employees: [
+    { id:'EMP-001', name:'Ahmed Al Rashid',  dept:'Kitchen',     pos:'Chef de Partie',    slot:'S-001', color:COLORS[0] },
+    { id:'EMP-002', name:'Fatima Zahra',      dept:'Housekeeping',pos:'Supervisor',        slot:'S-002', color:COLORS[1] },
+    { id:'EMP-003', name:'Khalid Mansoor',    dept:'Security',    pos:'Security Officer',  slot:'S-003', color:COLORS[2] },
+    { id:'EMP-004', name:'Mohammed Saif',     dept:'Kitchen',     pos:'Sous Chef',         slot:'S-004', color:COLORS[3] },
+    { id:'EMP-005', name:'Sara Hassan',       dept:'Front Desk',  pos:'Guest Relations',   slot:'S-005', color:COLORS[4] },
+    { id:'EMP-006', name:'Omar Abdullah',     dept:'Pool',        pos:'Pool Attendant',    slot:'S-006', color:COLORS[5] },
+  ],
+  uniforms: [
+    { bc:'GRM-0001', type:'Chef Jacket',    style:'White Executive', size:'L',  empId:'EMP-001', status:'slot',    wash:89,  maxWash:200, lastPickup:'2025-03-18', lastReturn:'2025-03-17', laundryIn:'2025-03-16', laundryOut:'2025-03-17' },
+    { bc:'GRM-0002', type:'Chef Trouser',   style:'White Classic',   size:'L',  empId:'EMP-001', status:'pickup',  wash:92,  maxWash:200, lastPickup:'2025-03-20', lastReturn:'2025-03-18', laundryIn:'2025-03-15', laundryOut:'2025-03-16' },
+    { bc:'GRM-0003', type:'Chef Jacket',    style:'White Executive', size:'M',  empId:'EMP-001', status:'laundry', wash:121, maxWash:200, lastPickup:'2025-03-17', lastReturn:'2025-03-19', laundryIn:'2025-03-20', laundryOut:'—' },
+    { bc:'GRM-0010', type:'HK Dress',       style:'Blue Standard',   size:'S',  empId:'EMP-002', status:'slot',    wash:55,  maxWash:200, lastPickup:'2025-03-19', lastReturn:'2025-03-18', laundryIn:'2025-03-14', laundryOut:'2025-03-15' },
+    { bc:'GRM-0011', type:'HK Dress',       style:'Blue Standard',   size:'S',  empId:'EMP-002', status:'pickup',  wash:62,  maxWash:200, lastPickup:'2025-03-20', lastReturn:'2025-03-17', laundryIn:'2025-03-12', laundryOut:'2025-03-13' },
+    { bc:'GRM-0012', type:'HK Apron',       style:'White Cotton',    size:'M',  empId:'EMP-002', status:'drop',    wash:44,  maxWash:200, lastPickup:'2025-03-18', lastReturn:'2025-03-20', laundryIn:'2025-03-20', laundryOut:'—' },
+    { bc:'GRM-0020', type:'Security Uni',   style:'Black Tactical',  size:'XL', empId:'EMP-003', status:'laundry', wash:157, maxWash:200, lastPickup:'2025-03-18', lastReturn:'2025-03-19', laundryIn:'2025-03-20', laundryOut:'—' },
+    { bc:'GRM-0021', type:'Security Uni',   style:'Black Tactical',  size:'XL', empId:'EMP-003', status:'slot',    wash:143, maxWash:200, lastPickup:'2025-03-16', lastReturn:'2025-03-15', laundryIn:'2025-03-10', laundryOut:'2025-03-11' },
+    { bc:'GRM-0022', type:'Security Shirt', style:'White Formal',    size:'XL', empId:'EMP-003', status:'recv',    wash:88,  maxWash:200, lastPickup:'2025-03-14', lastReturn:'2025-03-16', laundryIn:'2025-03-18', laundryOut:'2025-03-20' },
+    { bc:'GRM-0030', type:'Chef Jacket',    style:'White Executive', size:'L',  empId:'EMP-004', status:'slot',    wash:195, maxWash:200, lastPickup:'2025-03-17', lastReturn:'2025-03-16', laundryIn:'2025-03-14', laundryOut:'2025-03-15' },
+    { bc:'GRM-0031', type:'Chef Trouser',   style:'White Classic',   size:'L',  empId:'EMP-004', status:'pickup',  wash:182, maxWash:200, lastPickup:'2025-03-20', lastReturn:'2025-03-19', laundryIn:'2025-03-17', laundryOut:'2025-03-18' },
+    { bc:'GRM-0040', type:'Blazer',         style:'Navy Corporate',  size:'M',  empId:'EMP-005', status:'pickup',  wash:40,  maxWash:200, lastPickup:'2025-03-20', lastReturn:'2025-03-18', laundryIn:'2025-03-12', laundryOut:'2025-03-13' },
+    { bc:'GRM-0041', type:'Blazer',         style:'Navy Corporate',  size:'M',  empId:'EMP-005', status:'slot',    wash:38,  maxWash:200, lastPickup:'2025-03-18', lastReturn:'2025-03-17', laundryIn:'2025-03-10', laundryOut:'2025-03-11' },
+    { bc:'GRM-0050', type:'Polo Shirt',     style:'Sky Blue Casual', size:'M',  empId:'EMP-006', status:'slot',    wash:110, maxWash:200, lastPickup:'2025-03-19', lastReturn:'2025-03-18', laundryIn:'2025-03-15', laundryOut:'2025-03-16' },
+    { bc:'GRM-0051', type:'Polo Shirt',     style:'Sky Blue Casual', size:'L',  empId:'EMP-006', status:'laundry', wash:98,  maxWash:200, lastPickup:'2025-03-17', lastReturn:'2025-03-18', laundryIn:'2025-03-20', laundryOut:'—' },
+    { bc:'GRM-FREE-1', type:'Chef Jacket',  style:'White Executive', size:'XL', empId:null, status:'available', wash:0, maxWash:200, lastPickup:'—', lastReturn:'—', laundryIn:'—', laundryOut:'—' },
+    { bc:'GRM-FREE-2', type:'HK Dress',     style:'Blue Standard',   size:'M',  empId:null, status:'available', wash:0, maxWash:200, lastPickup:'—', lastReturn:'—', laundryIn:'—', laundryOut:'—' },
+    { bc:'GRM-FREE-3', type:'Security Uni', style:'Black Tactical',  size:'L',  empId:null, status:'available', wash:0, maxWash:200, lastPickup:'—', lastReturn:'—', laundryIn:'—', laundryOut:'—' },
+  ],
+  inventory: [
+    { id:'INV-001', type:'Chef Jacket',   style:'White Executive', size:'L',  color:'White', total:80,  maxWash:200 },
+    { id:'INV-002', type:'Kitchen Apron', style:'Black Standard',  size:'M',  color:'Black', total:120, maxWash:200 },
+    { id:'INV-003', type:'Security Uni',  style:'Black Tactical',  size:'XL', color:'Black', total:100, maxWash:200 },
+    { id:'INV-004', type:'HK Dress',      style:'Blue Standard',   size:'S',  color:'Blue',  total:140, maxWash:200 },
+    { id:'INV-005', type:'Blazer',        style:'Navy Corporate',  size:'M',  color:'Navy',  total:70,  maxWash:200 },
+  ],
+  batches: [
+    { id:'LND-001', dept:'Kitchen',    items:24, sent:'2025-03-20 06:00', expected:'2025-03-20 14:00', status:'washing' },
+    { id:'LND-002', dept:'Housekeeping',items:36,sent:'2025-03-20 07:30', expected:'2025-03-20 15:30', status:'drying'  },
+    { id:'LND-003', dept:'Security',   items:18, sent:'2025-03-20 08:00', expected:'2025-03-20 16:00', status:'washing' },
+  ],
+  tx: [
+    { time:'09:15', empId:'EMP-001', emp:'Ahmed Al Rashid',  bc:'GRM-0001', type:'Chef Jacket',   action:'Pickup',              newStatus:'pickup',  op:'Counter Staff' },
+    { time:'09:02', empId:'EMP-002', emp:'Fatima Zahra',     bc:'GRM-0011', type:'HK Dress',       action:'Pickup',              newStatus:'pickup',  op:'Counter Staff' },
+    { time:'08:45', empId:'EMP-005', emp:'Sara Hassan',      bc:'GRM-0040', type:'Blazer',         action:'Pickup',              newStatus:'pickup',  op:'Counter Staff' },
+    { time:'08:30', empId:'EMP-003', emp:'Khalid Mansoor',   bc:'GRM-0020', type:'Security Uni',   action:'Drop to Laundry',     newStatus:'drop',    op:'Counter Staff' },
+    { time:'07:55', empId:'EMP-002', emp:'Fatima Zahra',     bc:'GRM-0012', type:'HK Apron',       action:'Drop to Laundry',     newStatus:'drop',    op:'Counter Staff' },
+    { time:'07:20', empId:'EMP-003', emp:'Khalid Mansoor',   bc:'GRM-0022', type:'Security Shirt', action:'Recv from Laundry',   newStatus:'recv',    op:'Laundry Staff' },
+  ],
+  depts: ['Kitchen','Housekeeping','Security','Front Desk','Pool','Management'],
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let curEmp = null;
+let curAct = null;
+let actQueue = [];
+let lcRecvQueue = [];
+let lcSendQueue = [];
+let assignBcTarget = null;
+let niPendingBc = null;
+let niSessionAdded = [];
+// assign state managed in openAssign()
+let delCb = null;
+const TODAY = '2025-03-20';
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const PAGE_TITLES = {
+  'issue':'🎛️ Issue Counter','laundry-counter':'🧺 Laundry Counter',
+  'dashboard':'📊 Dashboard','employees':'👥 Employees','inventory':'📦 Inventory',
+  'laundry-mgmt':'🔄 Laundry Batches','reports':'📋 Reports & Log','settings':'⚙️ Settings'
+};
+function go(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('on'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('on');
+  if (el) el.classList.add('on');
+  document.getElementById('topTitle').textContent = PAGE_TITLES[id] || id;
+  if (id==='employees') renderEmpTable();
+  if (id==='inventory') renderInvTable();
+  if (id==='laundry-mgmt') { renderBatchTable(); updateLmCount(); }
+  if (id==='laundry-counter') renderLcIn();
+  if (id==='dashboard') renderDashboard();
+  if (id==='reports') renderReports();
+  if (id==='settings') renderDepts();
+}
+
+// ══════════════════════════════════════════
+//  ISSUE COUNTER
+// ══════════════════════════════════════════
+function loadEmp() {
+  const val = document.getElementById('idInp').value.trim().toUpperCase();
+  if (!val) { toast('Enter an Employee ID', '⚠️', 'ty'); return; }
+  const emp = DB.employees.find(e => e.id === val);
+  if (!emp) { toast('Employee not found: ' + val, '❌', 'tr'); return; }
+  curEmp = emp;
+
+  document.getElementById('empEmpty').style.display = 'none';
+  document.getElementById('empLoaded').style.display = 'flex';
+
+  // Avatar & info
+  const av = document.getElementById('eAv');
+  av.textContent = initials(emp.name);
+  av.style.background = emp.color;
+  document.getElementById('eName').textContent = emp.name;
+  document.getElementById('eSub').textContent = emp.dept + ' · ' + emp.pos;
+  document.getElementById('eSlot').textContent = '📍 ' + emp.slot;
+  document.getElementById('ePos').textContent = emp.pos;
+  document.getElementById('eDept').textContent = emp.dept;
+
+  // Enable actions
+  ['ab-pickup','ab-return','ab-drop','ab-assign'].forEach(id => {
+    document.getElementById(id).disabled = false;
+  });
+
+  refreshUniCounts();
+  renderUniTable();
+  toast('Loaded: ' + emp.name + ' · ' + emp.id, '👤', 'tb');
+}
+
+function refreshUniCounts() {
+  if (!curEmp) return;
+  const us = DB.uniforms.filter(u => u.empId === curEmp.id);
+  const counts = { slot:0, pickup:0, drop:0, laundry:0, recv:0, back:0 };
+  us.forEach(u => { if (counts[u.status] !== undefined) counts[u.status]++; });
+
+  const active = counts.slot + counts.pickup + counts.back;
+  const other  = counts.drop + counts.laundry + counts.recv;
+  document.getElementById('ucActive').textContent = active;
+  document.getElementById('ucOther').textContent = other;
+  document.getElementById('uniSub').textContent = curEmp.name + ' · ' + us.length + ' uniforms · ID: ' + curEmp.id;
+
+  // Pipeline
+  const pipKeys = ['slot','pickup','drop','laundry','recv','back'];
+  pipKeys.forEach(k => {
+    const countEl = document.getElementById('pc-' + k);
+    const stepEl  = document.getElementById('ps-' + k);
+    if (countEl) countEl.textContent = counts[k];
+    if (stepEl) stepEl.classList.toggle('has', counts[k] > 0);
+  });
+}
+
+function renderUniTable() {
+  if (!curEmp) return;
+  const us = DB.uniforms.filter(u => u.empId === curEmp.id);
+  const tbody = document.getElementById('uniTbody');
+  if (!us.length) {
+    tbody.innerHTML = '<tr><td colspan="12"><div class="empty"><div class="empty-ico">👕</div><div class="empty-txt">No uniforms assigned</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = us.map(u => {
+    const s = STATUS_CFG[u.status] || STATUS_CFG['available'];
+    const pct = Math.round(u.wash / u.maxWash * 100);
+    const wc = pct >= 90 ? 'var(--red)' : pct >= 70 ? 'var(--yellow)' : 'var(--green)';
+    // Only allow unassign if uniform is in slot, picked up, or received (not in laundry)
+    const canUnassign = ['slot','pickup','back','recv'].includes(u.status);
+    return `<tr>
+      <td><span class="mono" style="color:var(--accent)">${u.bc}</span></td>
+      <td class="tdc">${u.type}</td>
+      <td style="color:var(--text2)">${u.style}</td>
+      <td><span class="badge b-gray">${u.size}</span></td>
+      <td><span class="badge ${s.badge}">${s.icon} ${s.label}</span></td>
+      <td><span class="mono">${u.lastPickup}</span></td>
+      <td><span class="mono">${u.lastReturn}</span></td>
+      <td><span class="mono">${u.laundryIn}</span></td>
+      <td><span class="mono">${u.laundryOut}</span></td>
+      <td>
+        <div class="wb">
+          <div class="wb-track"><div class="wb-fill" style="width:${pct}%;background:${wc}"></div></div>
+          <span class="wb-lbl" style="color:${wc}">${u.wash}</span>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;gap:4px;align-items:center;">
+          ${canUnassign
+            ? `<button class="btn bg bxs" style="color:var(--orange);border-color:var(--orange);white-space:nowrap"
+                title="Remove from employee — returns to inventory"
+                onclick="unassignUniform('${u.bc}')">↩ Unassign</button>`
+            : `<span style="font-size:11px;color:var(--text4)">In laundry</span>`
+          }
+          <button class="btn bg bxs" style="color:var(--red)" title="Delete from system" onclick="confirmDel('uniform','${u.bc}')">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Unassign uniform → back to available inventory ──
+function unassignUniform(bc) {
+  const u = DB.uniforms.find(x => x.bc === bc);
+  if (!u || !curEmp) return;
+  const typeName = u.type;
+  // Confirm via delete modal
+  document.getElementById('delMsg').textContent =
+    'Unassign ' + typeName + ' [' + bc + '] from ' + curEmp.name + '? The garment will return to available inventory pool.';
+  document.getElementById('delBtn').textContent = 'Unassign';
+  document.getElementById('delBtn').className   = 'btn bp';  // blue not red
+  document.getElementById('delBtn').onclick = () => {
+    u.empId   = null;
+    u.status  = 'available';
+    DB.tx.unshift({
+      time: fmtTime(), empId: curEmp.id, emp: curEmp.name,
+      bc: u.bc, type: u.type,
+      action: 'Unassigned → Inventory', newStatus: 'available', op: 'Counter Staff'
+    });
+    closeM('mDel');
+    refreshUniCounts();
+    renderUniTable();
+    toast(typeName + ' [' + bc + '] unassigned — back to inventory', '↩️', 'tb');
+    // Reset delete button style for future use
+    document.getElementById('delBtn').textContent = 'Delete';
+    document.getElementById('delBtn').className   = 'btn bd';
+  };
+  openM('mDel');
+}
+
+
+function openAct(type) {
+  if (!curEmp) return;
+  curAct = type;
+  actQueue = [];
+  document.getElementById('actQueue').innerHTML = '';
+  document.getElementById('actQueueCount').textContent = '0';
+  document.getElementById('actScanInp').value = '';
+  document.getElementById('actFeedback').style.display = 'none';
+
+  const cfg = {
+    pickup: { title:'👕 Pickup — Issue Uniform',      sub:'Scan barcode to issue uniform to employee. Status: Slot → Picked Up' },
+    return: { title:'↩️ Return — Back to Slot',        sub:'Scan barcode returned by employee. Status: Picked Up → Returned to Slot' },
+    drop:   { title:'🧺 Drop to Laundry',              sub:'Employee drops uniform at counter for washing. Status: Picked Up → Dropped to Laundry' },
+  };
+  const c = cfg[type];
+  document.getElementById('mActTitle').textContent = c.title;
+  document.getElementById('mActSub').textContent   = c.sub;
+  document.getElementById('mActEmp').textContent   = curEmp.name;
+  document.getElementById('mActId').textContent    = curEmp.id;
+  document.getElementById('mActSlot').textContent  = curEmp.slot;
+  openM('mAct');
+  setTimeout(() => document.getElementById('actScanInp').focus(), 150);
+}
+
+function actScan() {
+  const val = document.getElementById('actScanInp').value.trim().toUpperCase();
+  const fb  = document.getElementById('actFeedback');
+  if (!val) return;
+  document.getElementById('actScanInp').value = '';
+
+  const u = DB.uniforms.find(x => x.bc === val);
+  if (!u) {
+    fb.style.cssText = 'display:block;background:var(--red-lt);border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:13px;color:var(--red)';
+    fb.textContent = '❌ Barcode "' + val + '" not found in system';
+    return;
+  }
+
+  // Validate transition
+  const rules = { pickup:['slot','back'], return:['pickup'], drop:['pickup'] };
+  const allowed = rules[curAct] || [];
+  if (!allowed.includes(u.status)) {
+    const s = STATUS_CFG[u.status];
+    fb.style.cssText = 'display:block;background:var(--yellow-lt);border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:13px;color:var(--yellow)';
+    fb.textContent = '⚠️ Cannot process — current status is "' + (s ? s.label : u.status) + '". Expected: ' + allowed.map(a => STATUS_CFG[a]?.label).join(' or ');
+    return;
+  }
+
+  // Check belongs to this employee
+  if (u.empId && u.empId !== curEmp.id) {
+    fb.style.cssText = 'display:block;background:var(--red-lt);border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:13px;color:var(--red)';
+    fb.textContent = '❌ This uniform belongs to a different employee';
+    return;
+  }
+
+  if (actQueue.find(q => q === val)) {
+    toast('Already in queue', '⚠️', 'ty'); return;
+  }
+  actQueue.push(val);
+
+  const newStatus = { pickup:'pickup', return:'back', drop:'drop' }[curAct];
+  const newLabel  = STATUS_CFG[newStatus]?.label || newStatus;
+  const s = STATUS_CFG[u.status];
+
+  fb.style.cssText = 'display:block;background:var(--green-lt);border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:13px;color:var(--green)';
+  fb.textContent = '✅ ' + u.type + ' (' + u.bc + ') — ' + (s?.label||u.status) + ' → ' + newLabel;
+
+  const item = document.createElement('div');
+  item.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface2);border-radius:7px;font-size:12px;';
+  item.innerHTML = `<span class="mono" style="color:var(--accent)">${u.bc}</span><span class="tdc" style="flex:1">${u.type} · ${u.size}</span><span style="color:var(--green);font-weight:600">→ ${newLabel}</span>`;
+  document.getElementById('actQueue').appendChild(item);
+  document.getElementById('actQueueCount').textContent = actQueue.length;
+  toast(u.type + ' queued', '✅', 'tg');
+}
+
+function actConfirm() {
+  if (!actQueue.length) { toast('No items scanned', '⚠️', 'ty'); return; }
+  const now = TODAY;
+  const newStatus = { pickup:'pickup', return:'back', drop:'drop' }[curAct];
+  const actionLabel = { pickup:'Pickup', return:'Return to Slot', drop:'Drop to Laundry' }[curAct];
+  const dateField   = { pickup:'lastPickup', return:'lastReturn', drop:'laundryIn' }[curAct];
+
+  actQueue.forEach(bc => {
+    const u = DB.uniforms.find(x => x.bc === bc);
+    if (!u) return;
+    u.status = newStatus;
+    if (dateField) u[dateField] = now;
+    if (curAct === 'return') u.lastReturn = now;
+    DB.tx.unshift({ time: fmtTime(), empId: curEmp.id, emp: curEmp.name, bc: u.bc, type: u.type, action: actionLabel, newStatus, op: 'Counter Staff' });
+  });
+
+  closeM('mAct');
+  refreshUniCounts();
+  renderUniTable();
+  toast(actQueue.length + ' uniform(s) updated · ' + actionLabel, '✅', 'tg');
+}
+
+// ── Assign Modal — employee loaded first, then scan barcode ──
+function openAssign() {
+  if (!curEmp) { toast('Load an employee first before assigning', '⚠️', 'ty'); return; }
+  assignBcTarget = null;
+  document.getElementById('assignBcInp').value = '';
+  document.getElementById('assignBcResult').style.display = 'none';
+  document.getElementById('assignConfirmBtn').disabled = true;
+
+  // Populate employee strip
+  const av = document.getElementById('mAssignAv');
+  av.textContent = initials(curEmp.name);
+  av.style.background = curEmp.color;
+  document.getElementById('mAssignEmpName').textContent = curEmp.name;
+  document.getElementById('mAssignEmpId').textContent   = curEmp.id;
+  document.getElementById('mAssignEmpSlot').textContent = curEmp.slot;
+  document.getElementById('mAssignEmpDept').textContent = curEmp.dept + ' · ' + curEmp.pos;
+
+  openM('mAssign');
+  setTimeout(() => document.getElementById('assignBcInp').focus(), 150);
+}
+
+function assignLookupBc() {
+  const val = document.getElementById('assignBcInp').value.trim().toUpperCase();
+  const el  = document.getElementById('assignBcResult');
+  el.style.display = 'block';
+
+  if (!val) {
+    el.style.cssText = 'display:block;background:var(--yellow-lt);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--yellow)';
+    el.textContent = '⚠️ Enter or scan a barcode first.';
+    assignBcTarget = null; document.getElementById('assignConfirmBtn').disabled = true; return;
+  }
+
+  const u = DB.uniforms.find(x => x.bc === val);
+  if (!u) {
+    el.style.cssText = 'display:block;background:var(--red-lt);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--red)';
+    el.innerHTML = `❌ Barcode <b>${val}</b> not found. Register it in Inventory first.`;
+    assignBcTarget = null; document.getElementById('assignConfirmBtn').disabled = true; return;
+  }
+  if (u.empId) {
+    const owner = DB.employees.find(e => e.id === u.empId);
+    el.style.cssText = 'display:block;background:var(--yellow-lt);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--yellow)';
+    el.innerHTML = `⚠️ Already assigned to <b>${owner ? owner.name + ' (' + owner.id + ')' : u.empId}</b>. Unassign or remove it first.`;
+    assignBcTarget = null; document.getElementById('assignConfirmBtn').disabled = true; return;
+  }
+
+  // All good
+  assignBcTarget = u;
+  el.style.cssText = 'display:block;background:var(--green-lt);border:1.5px solid var(--green);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--green)';
+  el.innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px;">✅ Garment Found — Ready to Assign</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;">
+      <div><span style="color:var(--text3)">Barcode</span><br><b class="mono" style="color:var(--accent)">${u.bc}</b></div>
+      <div><span style="color:var(--text3)">Type</span><br><b style="color:var(--text)">${u.type}</b></div>
+      <div><span style="color:var(--text3)">Style</span><br><span style="color:var(--text2)">${u.style}</span></div>
+      <div><span style="color:var(--text3)">Size / Color</span><br><span style="color:var(--text2)">${u.size} · ${u.color||'—'}</span></div>
+    </div>`;
+  document.getElementById('assignConfirmBtn').disabled = false;
+}
+
+function assignConfirm() {
+  if (!assignBcTarget || !curEmp) return;
+  assignBcTarget.empId  = curEmp.id;
+  assignBcTarget.status = 'slot';
+  DB.tx.unshift({ time: fmtTime(), empId: curEmp.id, emp: curEmp.name, bc: assignBcTarget.bc, type: assignBcTarget.type, action: 'Assign to Employee', newStatus: 'slot', op: 'Counter Staff' });
+  closeM('mAssign');
+  refreshUniCounts();
+  renderUniTable();
+  toast(assignBcTarget.type + ' [' + assignBcTarget.bc + '] → ' + curEmp.name, '✅', 'tg');
+  assignBcTarget = null;
+}
+
+// ══════════════════════════════════════════
+//  LAUNDRY COUNTER
+// ══════════════════════════════════════════
+function lcScan(mode) {
+  const inpId  = mode === 'recv' ? 'lcRecvInp' : 'lcSendInp';
+  const val    = document.getElementById(inpId).value.trim().toUpperCase();
+  document.getElementById(inpId).value = '';
+  const u = DB.uniforms.find(x => x.bc === val);
+
+  if (mode === 'recv') {
+    if (!u) { toast('Barcode not found: ' + val, '❌', 'tr'); return; }
+    if (!['laundry','drop'].includes(u.status)) {
+      toast('Status is not In Laundry — current: ' + (STATUS_CFG[u.status]?.label||u.status), '⚠️', 'ty'); return;
+    }
+    if (lcRecvQueue.includes(val)) { toast('Already queued', '⚠️', 'ty'); return; }
+    lcRecvQueue.push(val);
+    const emp = DB.employees.find(e => e.id === u.empId);
+    // Show result
+    const r = document.getElementById('lcRecvResult');
+    r.classList.add('show');
+    document.getElementById('lcrBc').textContent   = u.bc;
+    document.getElementById('lcrType').textContent = u.type;
+    document.getElementById('lcrEmp').textContent  = emp ? emp.name + ' (' + emp.id + ')' : 'Unassigned';
+    document.getElementById('lcrPrev').textContent = STATUS_CFG[u.status]?.label || u.status;
+    // Add to list
+    const list = document.getElementById('lcRecvList');
+    if (lcRecvQueue.length === 1) list.innerHTML = '';
+    const item = document.createElement('div');
+    item.className = 'lc-q-item';
+    item.innerHTML = `<span class="lc-q-bc">${u.bc}</span><span class="lc-q-type">${u.type} · ${u.size}</span><span class="lc-q-emp">${emp?.name||'—'}</span>`;
+    list.appendChild(item);
+    document.getElementById('lcRecvCount').textContent = lcRecvQueue.length;
+    toast(u.type + ' scanned for receipt', '📥', 'tb');
+  } else {
+    if (!u) { toast('Barcode not found: ' + val, '❌', 'tr'); return; }
+    if (!['drop'].includes(u.status)) {
+      toast('Uniform must be in "Dropped to Laundry" status first', '⚠️', 'ty'); return;
+    }
+    if (lcSendQueue.includes(val)) { toast('Already queued', '⚠️', 'ty'); return; }
+    lcSendQueue.push(val);
+    const emp = DB.employees.find(e => e.id === u.empId);
+    const list = document.getElementById('lcSendList');
+    if (lcSendQueue.length === 1) list.innerHTML = '';
+    const item = document.createElement('div');
+    item.className = 'lc-q-item';
+    item.innerHTML = `<span class="lc-q-bc">${u.bc}</span><span class="lc-q-type">${u.type} · ${u.size}</span><span class="lc-q-emp">${emp?.name||'—'}</span>`;
+    list.appendChild(item);
+    document.getElementById('lcSendCount').textContent = lcSendQueue.length;
+    toast(u.type + ' added to laundry queue', '🧺', 'ty');
+  }
+}
+
+function lcConfirm(mode) {
+  const queue = mode === 'recv' ? lcRecvQueue : lcSendQueue;
+  if (!queue.length) { toast('No items scanned', '⚠️', 'ty'); return; }
+  const now = TODAY;
+  const recvSummary = { assigned: 0, inventory: 0 };
+
+  queue.forEach(bc => {
+    const u = DB.uniforms.find(x => x.bc === bc);
+    if (!u) return;
+    const emp = DB.employees.find(e => e.id === u.empId);
+    if (mode === 'recv') {
+      u.laundryOut = now;
+      u.wash++;
+      if (u.empId) {
+        // Assigned to an employee → goes to "Received from Laundry" (emp picks it up at slot)
+        u.status = 'recv';
+        recvSummary.assigned++;
+        DB.tx.unshift({ time: fmtTime(), empId: u.empId, emp: emp?.name||'—', bc: u.bc, type: u.type, action: 'Recv from Laundry → Employee Slot', newStatus: 'recv', op: 'Laundry Staff' });
+      } else {
+        // Not assigned to anyone → returns to available inventory pool
+        u.status = 'available';
+        recvSummary.inventory++;
+        DB.tx.unshift({ time: fmtTime(), empId: '—', emp: '— Inventory —', bc: u.bc, type: u.type, action: 'Recv from Laundry → Inventory', newStatus: 'available', op: 'Laundry Staff' });
+      }
+    } else {
+      u.status    = 'laundry';
+      u.laundryIn = now;
+      DB.tx.unshift({ time: fmtTime(), empId: u.empId||'—', emp: emp?.name||'—', bc: u.bc, type: u.type, action: 'Sent to Laundry', newStatus: 'laundry', op: 'Laundry Staff' });
+    }
+  });
+
+  const n = queue.length;
+  if (mode === 'recv') {
+    lcRecvQueue = [];
+    document.getElementById('lcRecvList').innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 0">No items scanned yet</div>';
+    document.getElementById('lcRecvCount').textContent = '0';
+    document.getElementById('lcRecvResult').classList.remove('show');
+    const parts = [];
+    if (recvSummary.assigned)  parts.push(recvSummary.assigned + ' → employee slot (received)');
+    if (recvSummary.inventory) parts.push(recvSummary.inventory + ' → back to inventory');
+    toast(n + ' received from laundry: ' + parts.join(', '), '✅', 'tg');
+  } else {
+    lcSendQueue = [];
+    document.getElementById('lcSendList').innerHTML = '<div style="font-size:12px;color:var(--text3);padding:8px 0">No items queued</div>';
+    document.getElementById('lcSendCount').textContent = '0';
+    toast(n + ' uniform(s) confirmed in laundry', '🫧', 'tb');
+  }
+  renderLcIn();
+  updateLcBadge();
+  // Refresh issue counter if open
+  if (curEmp) { refreshUniCounts(); renderUniTable(); }
+}
+
+function renderLcIn() {
+  const inLaundry = DB.uniforms.filter(u => ['laundry','drop'].includes(u.status));
+  document.getElementById('lcInCount').textContent = inLaundry.length + ' items currently in laundry';
+  document.getElementById('lcInTbody').innerHTML = inLaundry.length ? inLaundry.map(u => {
+    const emp = DB.employees.find(e => e.id === u.empId);
+    const s   = STATUS_CFG[u.status];
+    return `<tr>
+      <td><span class="mono" style="color:var(--accent)">${u.bc}</span></td>
+      <td class="tdc">${u.type}</td>
+      <td>${u.style}</td>
+      <td><span class="badge b-gray">${u.size}</span></td>
+      <td>${emp ? emp.name : '—'}</td>
+      <td>${emp ? emp.dept : '—'}</td>
+      <td><span class="mono">${u.laundryIn}</span></td>
+      <td><span class="wb"><div class="wb-track"><div class="wb-fill" style="width:${Math.round(u.wash/u.maxWash*100)}%;background:var(--accent)"></div></div><span class="wb-lbl">${u.wash}</span></span></td>
+      <td><span class="badge ${s.badge}">${s.icon} ${s.label}</span></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="9"><div class="empty"><div class="empty-ico">✅</div><div class="empty-txt">No uniforms currently in laundry</div></div></td></tr>';
+}
+
+function updateLcBadge() {
+  const n = DB.uniforms.filter(u => ['laundry','drop'].includes(u.status)).length;
+  document.getElementById('lc-badge').textContent = n;
+}
+
+// ══════════════════════════════════════════
+//  EMPLOYEES TABLE
+// ══════════════════════════════════════════
+function renderEmpTable() {
+  document.getElementById('empTbody').innerHTML = DB.employees.map(e => {
+    const unis = DB.uniforms.filter(u => u.empId === e.id);
+    return `<tr>
+      <td><span class="mono" style="color:var(--accent)">${e.id}</span></td>
+      <td class="tdc"><div style="display:flex;align-items:center;gap:9px">
+        <div style="width:30px;height:30px;border-radius:7px;background:${e.color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0">${initials(e.name)}</div>
+        ${e.name}</div></td>
+      <td>${e.dept}</td>
+      <td>${e.pos}</td>
+      <td><span class="mono">${e.slot}</span></td>
+      <td><span class="badge b-blue">${unis.length} uniforms</span></td>
+      <td><span class="badge b-green">Active</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn bg bsm" onclick="jumpToCounter('${e.id}')">Counter →</button>
+        <button class="btn bd bsm" onclick="confirmDel('employee','${e.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function jumpToCounter(id) {
+  go('issue', document.querySelector('.sb-item'));
+  document.getElementById('idInp').value = id;
+  setTimeout(loadEmp, 50);
+}
+
+function saveEmp() {
+  const id   = document.getElementById('ne-id').value.trim().toUpperCase();
+  const name = document.getElementById('ne-name').value.trim();
+  const dept = document.getElementById('ne-dept').value;
+  const pos  = document.getElementById('ne-pos').value.trim();
+  const slot = document.getElementById('ne-slot').value.trim();
+  if (!id || !name || !slot) { toast('ID, Name and Slot are required', '⚠️', 'ty'); return; }
+  if (DB.employees.find(e => e.id === id)) { toast('Employee ID already exists', '❌', 'tr'); return; }
+  DB.employees.push({ id, name, dept, pos, slot, color: COLORS[DB.employees.length % COLORS.length] });
+  closeM('mAddEmp');
+  renderEmpTable();
+  toast('Employee ' + name + ' added', '✅', 'tg');
+}
+
+// ══════════════════════════════════════════
+//  INVENTORY TABLE
+// ══════════════════════════════════════════
+function renderInvTable() {
+  document.getElementById('invTbody').innerHTML = DB.inventory.map(item => {
+    const assigned  = DB.uniforms.filter(u => u.type === item.type && u.empId).length;
+    const inLaundry = DB.uniforms.filter(u => u.type === item.type && ['laundry','drop'].includes(u.status)).length;
+    const avail     = item.total - assigned - inLaundry;
+    const sc = avail <= 5 ? 'b-red' : avail <= 15 ? 'b-yellow' : 'b-green';
+    return `<tr>
+      <td><span class="mono">${item.id}</span></td>
+      <td class="tdc">${item.type}</td>
+      <td>${item.style}</td>
+      <td>${item.size}</td>
+      <td>${item.color}</td>
+      <td><b>${item.total}</b></td>
+      <td><span class="badge ${sc}">${avail}</span></td>
+      <td>${inLaundry}</td>
+      <td>${assigned}</td>
+      <td><span class="mono">${item.maxWash}</span></td>
+      <td><button class="btn bd bxs" onclick="confirmDel('inventory','${item.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Inventory: register garment by barcode ──
+function openAddInvModal() {
+  niPendingBc = null;
+  niSessionAdded = [];
+  ['ni-bc','ni-style','ni-color'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('ni-maxwash').value = '200';
+  document.getElementById('ni-bc-feedback').textContent = 'Scan or type a barcode to begin.';
+  document.getElementById('ni-bc-feedback').style.color = 'var(--text3)';
+  document.getElementById('ni-form-wrap').style.opacity = '.35';
+  document.getElementById('ni-form-wrap').style.pointerEvents = 'none';
+  document.getElementById('ni-save-btn').disabled = true;
+  document.getElementById('ni-save-hint').textContent = 'Fill barcode + details then save';
+  document.getElementById('ni-session-count').textContent = '0';
+  document.getElementById('ni-session-list').innerHTML = '<div style="font-size:12px;color:var(--text3);padding:4px 0;">No garments registered yet — scan a barcode to begin.</div>';
+  openM('mAddInv');
+  setTimeout(() => document.getElementById('ni-bc').focus(), 150);
+}
+
+function niResetDetails() {
+  // When barcode field changes, lock details again
+  if (niPendingBc) {
+    niPendingBc = null;
+    document.getElementById('ni-form-wrap').style.opacity = '.35';
+    document.getElementById('ni-form-wrap').style.pointerEvents = 'none';
+    document.getElementById('ni-save-btn').disabled = true;
+    document.getElementById('ni-bc-feedback').textContent = 'Press Check when ready.';
+    document.getElementById('ni-bc-feedback').style.color = 'var(--text3)';
+  }
+}
+
+function niCheckBarcode() {
+  const bc  = document.getElementById('ni-bc').value.trim().toUpperCase();
+  const fb  = document.getElementById('ni-bc-feedback');
+  if (!bc) { fb.textContent = '⚠️ Enter a barcode first.'; fb.style.color = 'var(--yellow)'; return; }
+
+  if (DB.uniforms.find(u => u.bc === bc)) {
+    fb.textContent = '❌ Barcode "' + bc + '" already registered in system.';
+    fb.style.color = 'var(--red)';
+    niPendingBc = null;
+    document.getElementById('ni-form-wrap').style.opacity = '.35';
+    document.getElementById('ni-form-wrap').style.pointerEvents = 'none';
+    document.getElementById('ni-save-btn').disabled = true;
+    return;
+  }
+  if (niSessionAdded.includes(bc)) {
+    fb.textContent = '⚠️ Already registered this session.';
+    fb.style.color = 'var(--yellow)'; return;
+  }
+
+  niPendingBc = bc;
+  fb.textContent = '✅ "' + bc + '" is new & unique — fill in garment details below and save.';
+  fb.style.color = 'var(--green)';
+  document.getElementById('ni-form-wrap').style.opacity = '1';
+  document.getElementById('ni-form-wrap').style.pointerEvents = 'all';
+  document.getElementById('ni-save-btn').disabled = false;
+  document.getElementById('ni-save-hint').textContent = '"' + bc + '" ready to register';
+  setTimeout(() => document.getElementById('ni-type').focus(), 60);
+}
+
+function niSaveGarment() {
+  if (!niPendingBc) { toast('Check a barcode first', '⚠️', 'ty'); return; }
+  const type  = document.getElementById('ni-type').value;
+  const style = document.getElementById('ni-style').value.trim() || 'Standard';
+  const size  = document.getElementById('ni-size').value;
+  const color = document.getElementById('ni-color').value.trim() || '—';
+  const maxW  = parseInt(document.getElementById('ni-maxwash').value) || 200;
+  const dept  = document.getElementById('ni-dept-tag').value;
+
+  // Register the unique garment
+  DB.uniforms.push({ bc: niPendingBc, type, style, size, color, dept: dept||null, empId: null, status:'available', wash:0, maxWash:maxW, lastPickup:'—', lastReturn:'—', laundryIn:'—', laundryOut:'—' });
+
+  // Update or create inventory summary
+  let inv = DB.inventory.find(i => i.type===type && i.style===style && i.size===size);
+  if (!inv) {
+    inv = { id:'INV-'+String(DB.inventory.length+1).padStart(3,'0'), type, style, size, color, total:0, maxWash:maxW };
+    DB.inventory.push(inv);
+  }
+  inv.total++;
+
+  // Update session log
+  niSessionAdded.push(niPendingBc);
+  const list = document.getElementById('ni-session-list');
+  if (niSessionAdded.length === 1) list.innerHTML = '';
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--surface2);border-radius:7px;border-left:3px solid var(--green);';
+  row.innerHTML = `<span class="mono" style="color:var(--accent);font-weight:700;font-size:12px">${niPendingBc}</span><span style="flex:1;font-weight:600;font-size:13px">${type}</span><span style="color:var(--text2);font-size:12px">${style}</span><span class="badge b-gray">${size}</span><span class="badge b-green" style="margin-left:auto">Registered</span>`;
+  list.appendChild(row);
+  document.getElementById('ni-session-count').textContent = niSessionAdded.length;
+
+  toast(type + ' [' + niPendingBc + '] registered to inventory', '✅', 'tg');
+
+  // Reset for next garment — keep form values (type/style/size usually same batch)
+  niPendingBc = null;
+  document.getElementById('ni-bc').value = '';
+  document.getElementById('ni-bc-feedback').textContent = '✔ Saved. Scan next garment barcode to continue, or close when done.';
+  document.getElementById('ni-bc-feedback').style.color = 'var(--accent)';
+  document.getElementById('ni-form-wrap').style.opacity = '.35';
+  document.getElementById('ni-form-wrap').style.pointerEvents = 'none';
+  document.getElementById('ni-save-btn').disabled = true;
+  document.getElementById('ni-save-hint').textContent = 'Fill barcode + details then save';
+  setTimeout(() => document.getElementById('ni-bc').focus(), 60);
+  renderInvTable();
+}
+
+function niCloseModal() { closeM('mAddInv'); }
+
+// ══════════════════════════════════════════
+//  LAUNDRY BATCHES
+// ══════════════════════════════════════════
+function renderBatchTable() {
+  const sc = { sent:'b-blue', washing:'b-yellow', drying:'b-orange', completed:'b-green' };
+  const sl = { sent:'Sent', washing:'Washing', drying:'Drying/Pressing', completed:'Completed' };
+  document.getElementById('batchTbody').innerHTML = DB.batches.map(b => `<tr>
+    <td><span class="mono">${b.id}</span></td>
+    <td>${b.dept}</td>
+    <td><b>${b.items}</b></td>
+    <td><span class="mono" style="font-size:12px">${b.sent}</span></td>
+    <td><span class="mono" style="font-size:12px">${b.expected}</span></td>
+    <td><span class="badge ${sc[b.status]||'b-gray'}">${sl[b.status]||b.status}</span></td>
+    <td style="display:flex;gap:6px">
+      ${b.status !== 'completed' ? `<button class="btn bsm" style="background:var(--green);color:#fff" onclick="batchDone('${b.id}')">Mark Returned</button>` : '<span style="font-size:12px;color:var(--text3)">Done ✓</span>'}
+      <button class="btn bd bsm" onclick="confirmDel('batch','${b.id}')">Delete</button>
+    </td>
+  </tr>`).join('');
+}
+
+function batchDone(id) {
+  const b = DB.batches.find(x => x.id === id);
+  if (b) { b.status = 'completed'; renderBatchTable(); toast('Batch ' + id + ' marked as returned', '✅', 'tg'); }
+}
+
+function updateLmCount() {
+  const n = DB.uniforms.filter(u => ['laundry','drop'].includes(u.status)).length;
+  document.getElementById('lm-count').textContent = n;
+}
+
+function saveBatch() {
+  const dept  = document.getElementById('nb-dept').value;
+  const items = parseInt(document.getElementById('nb-count').value) || 1;
+  const hours = parseInt(document.getElementById('nb-hours').value) || 8;
+  const now   = new Date();
+  const ret   = new Date(now.getTime() + hours * 3600000);
+  const fmt   = d => d.toISOString().slice(0,10) + ' ' + d.toTimeString().slice(0,5);
+  const id    = 'LND-' + String(DB.batches.length + 1).padStart(3,'0');
+  DB.batches.unshift({ id, dept, items, sent: fmt(now), expected: fmt(ret), status:'sent' });
+  closeM('mAddBatch');
+  renderBatchTable();
+  toast('Batch ' + id + ' created for ' + dept, '✅', 'tg');
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  const counts = {};
+  Object.keys(STATUS_CFG).forEach(k => counts[k] = 0);
+  DB.uniforms.forEach(u => { if (counts[u.status] !== undefined) counts[u.status]++; });
+
+  document.getElementById('db-slot').textContent    = counts.slot;
+  document.getElementById('db-laundry').textContent = counts.laundry + counts.drop;
+  document.getElementById('db-eol').textContent     = DB.uniforms.filter(u => u.wash >= 180).length;
+
+  // Cycle flow
+  const flowKeys = ['slot','pickup','drop','laundry','recv','back'];
+  document.getElementById('dbCycleFlow').innerHTML = flowKeys.map((k,i) => {
+    const s = STATUS_CFG[k];
+    const clrs = { slot:'#2563eb', pickup:'#059669', drop:'#ea580c', laundry:'#d97706', recv:'#0891b2', back:'#7c3aed' };
+    const c = clrs[k] || '#888';
+    return `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:${c}10;border-radius:9px;text-align:center;">
+        <div style="font-size:24px">${s.icon}</div>
+        <div style="font-size:22px;font-weight:700;color:${c}">${counts[k]}</div>
+        <div style="font-size:11px;font-weight:600;color:${c};line-height:1.3">${s.label}</div>
+      </div>
+      ${i < flowKeys.length-1 ? '<div style="color:#cbd5e1;font-size:22px;padding:0 4px;align-self:center">›</div>' : ''}
+    `;
+  }).join('');
+
+  // Today tx summary
+  const txGroups = {};
+  DB.tx.forEach(t => { txGroups[t.action] = (txGroups[t.action]||0) + 1; });
+  const txClr = { Pickup:'var(--green)', 'Return to Slot':'var(--accent)', 'Drop to Laundry':'var(--orange)', 'Recv from Laundry':'var(--teal)', 'Sent to Laundry':'var(--yellow)' };
+  document.getElementById('dbTxToday').innerHTML = Object.entries(txGroups).map(([a,n]) =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px">
+      <span>${a}</span><span style="font-family:var(--mono);font-weight:700;color:${txClr[a]||'var(--text)'}">+${n}</span>
+    </div>`).join('');
+
+  // Low stock
+  document.getElementById('dbLowStock').innerHTML = DB.inventory.map(item => {
+    const avail = item.total - DB.uniforms.filter(u => u.type===item.type && u.empId).length;
+    if (avail > 20) return '';
+    const sc = avail <= 5 ? 'b-red' : 'b-yellow';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px">
+      <span>${item.type} (${item.size})</span><span class="badge ${sc}">${avail} left</span>
+    </div>`;
+  }).join('') || '<div style="padding:14px 16px;font-size:13px;color:var(--text3)">✅ No low stock alerts</div>';
+}
+
+// ══════════════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════════════
+function renderReports() {
+  document.getElementById('txCount').textContent = DB.tx.length + ' total transactions';
+  const ac = { Pickup:'b-green','Return to Slot':'b-blue','Drop to Laundry':'b-orange','Recv from Laundry':'b-teal','Sent to Laundry':'b-yellow','Assign to Employee':'b-purple' };
+  document.getElementById('txTbody').innerHTML = DB.tx.map(t => `<tr>
+    <td><span class="mono">${t.time}</span></td>
+    <td><span class="mono">${t.empId}</span></td>
+    <td>${t.emp}</td>
+    <td><span class="mono" style="color:var(--accent)">${t.bc}</span></td>
+    <td>${t.type}</td>
+    <td><span class="badge ${ac[t.action]||'b-gray'}">${t.action}</span></td>
+    <td><span class="badge ${(STATUS_CFG[t.newStatus]?.badge)||'b-gray'}">${STATUS_CFG[t.newStatus]?.label||t.newStatus}</span></td>
+    <td style="color:var(--text3)">${t.op}</td>
+  </tr>`).join('');
+
+  const deptCounts = {};
+  DB.employees.forEach(e => { deptCounts[e.dept] = (deptCounts[e.dept]||0) + DB.uniforms.filter(u=>u.empId===e.id).length; });
+  const dbc = ['b-blue','b-green','b-purple','b-yellow','b-teal','b-orange'];
+  document.getElementById('rptDept').innerHTML = Object.entries(deptCounts).map(([d,n],i) =>
+    `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${d}</span><span class="badge ${dbc[i%dbc.length]}">${n} uniforms</span></div>`
+  ).join('');
+
+  document.getElementById('rptKpi').innerHTML = [
+    ['Total Uniforms', DB.uniforms.length],
+    ['Assigned', DB.uniforms.filter(u=>u.empId).length],
+    ['In Laundry', DB.uniforms.filter(u=>['laundry','drop'].includes(u.status)).length],
+    ['Near EOL (180+)', DB.uniforms.filter(u=>u.wash>=180).length],
+    ['Employees', DB.employees.length],
+    ['Transactions', DB.tx.length],
+  ].map(([k,v]) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">${k}</span><span style="font-family:var(--mono);font-weight:700">${v}</span></div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════
+function renderDepts() {
+  document.getElementById('deptList').innerHTML = DB.depts.map(d =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--surface2);border-radius:7px;font-size:13px">
+      ${d}<button class="btn bg bxs" onclick="removeDept('${d}')">Remove</button>
+    </div>`).join('');
+}
+function removeDept(d) { DB.depts = DB.depts.filter(x=>x!==d); renderDepts(); toast('Removed: '+d,'🗑️','tr'); }
+function addDept() {
+  const v = document.getElementById('deptInp').value.trim();
+  if (!v||DB.depts.includes(v)) { toast('Invalid or duplicate','⚠️','ty'); return; }
+  DB.depts.push(v); document.getElementById('deptInp').value=''; renderDepts();
+  toast('Department "'+v+'" added','✅','tg');
+}
+
+// ══════════════════════════════════════════
+//  DELETE
+// ══════════════════════════════════════════
+function confirmDel(type, id) {
+  const msgs = {
+    employee:'Delete employee '+id+'? All uniform assignments will be unlinked.',
+    inventory:'Delete inventory item '+id+'?',
+    batch:'Delete laundry batch '+id+'?',
+    uniform:'Remove uniform '+id+' from this employee and return to available pool?',
+  };
+  document.getElementById('delMsg').textContent = msgs[type]||'Delete this record?';
+  delCb = () => {
+    if (type==='employee') {
+      const i = DB.employees.findIndex(e=>e.id===id);
+      if (i>=0) { DB.employees.splice(i,1); renderEmpTable(); }
+    } else if (type==='inventory') {
+      const i = DB.inventory.findIndex(e=>e.id===id);
+      if (i>=0) { DB.inventory.splice(i,1); renderInvTable(); }
+    } else if (type==='batch') {
+      const i = DB.batches.findIndex(e=>e.id===id);
+      if (i>=0) { DB.batches.splice(i,1); renderBatchTable(); }
+    } else if (type==='uniform') {
+      const u = DB.uniforms.find(u=>u.bc===id);
+      if (u) { u.empId=null; u.status='available'; if (curEmp) { refreshUniCounts(); renderUniTable(); } }
+    }
+    closeM('mDel');
+    toast('Deleted successfully','🗑️','tr');
+  };
+  document.getElementById('delBtn').onclick = delCb;
+  openM('mDel');
+}
+
+// ══════════════════════════════════════════
+//  FILTER TABLE
+// ══════════════════════════════════════════
+function filterTbl(inp, tbodyId) {
+  const f = inp.value.toLowerCase();
+  document.querySelectorAll('#'+tbodyId+' tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(f) ? '' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════
+function openM(id)  { document.getElementById(id).classList.add('on'); }
+function closeM(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target===o) o.classList.remove('on'); }));
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+let tid = 0;
+function toast(msg, icon, type) {
+  const wrap = document.getElementById('toasts');
+  const id   = 'toast-' + (++tid);
+  const titles = { tg:'Success', tr:'Error', tb:'Info', ty:'Warning' };
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.id = id;
+  el.innerHTML = `<div class="t-ico">${icon}</div><div><div class="t-title">${titles[type]||'Notice'}</div><div class="t-msg">${msg}</div></div><div class="t-prog"></div>`;
+  wrap.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function initials(n) { return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function fmtTime() { return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+
+// ══════════════════════════════════════════
+//  AUTO-SCAN DEBOUNCE
+//  Fires on EITHER:
+//  1. 300ms pause after last keystroke
+//  2. Input reaches MIN_BC_LEN chars (typical
+//     barcode length — fires immediately)
+// ══════════════════════════════════════════
+const MIN_BC_LEN = 6;  // adjust to your barcode format
+const SCAN_MAP = {
+  'actScanInp':  () => actScan(),
+  'lcRecvInp':   () => lcScan('recv'),
+  'lcSendInp':   () => lcScan('send'),
+  'assignBcInp': () => assignLookupBc(),
+  'ni-bc':       () => niCheckBarcode(),
+};
+const _scanTimers = {};
+
+function initAutoScan() {
+  Object.entries(SCAN_MAP).forEach(([id, fn]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.addEventListener('input', () => {
+      clearTimeout(_scanTimers[id]);
+      const val = el.value.trim();
+      if (!val) return;
+
+      // Trigger immediately if barcode length reached
+      if (val.length >= MIN_BC_LEN) {
+        _scanTimers[id] = setTimeout(() => fn(), 80); // tiny delay so char is committed
+        return;
+      }
+      // Otherwise wait for pause
+      _scanTimers[id] = setTimeout(() => fn(), 300);
+    });
+
+    // Enter key always fires immediately
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        clearTimeout(_scanTimers[id]);
+        e.preventDefault();
+        fn();
+      }
+    });
+  });
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+updateLcBadge();
+// Init auto-scan after DOM ready (already in body so just call)
+initAutoScan();
+</script>
+</body>
+</html>
